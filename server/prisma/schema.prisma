@@ -1,0 +1,66 @@
+// This is your Prisma schema file
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model ActivityGroup {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  createdAt   DateTime @default(now())
+  isDeleted   Boolean  @default(false)
+  
+  entries     ActivityEntry[]
+
+  @@map("activity_groups")
+}
+
+model ActivityEntry {
+  id          String   @id @default(uuid())
+  groupId     String
+  group       ActivityGroup @relation(fields: [groupId], references: [id])
+  title       String
+  description String?
+  occurredAt  DateTime?
+  createdAt   DateTime @default(now())
+  isDeleted   Boolean  @default(false)
+
+  labels      ActivityLabel[]
+  tags        ActivityTag[]
+  references  ActivityReference[]
+
+  @@map("activity_entries")
+}
+
+model ActivityLabel {
+  id      String        @id @default(uuid())
+  entryId String
+  entry   ActivityEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  label   String
+
+  @@map("activity_labels")
+}
+
+model ActivityTag {
+  id      String        @id @default(uuid())
+  entryId String
+  entry   ActivityEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  tag     String
+
+  @@map("activity_tags")
+}
+
+model ActivityReference {
+  id             String        @id @default(uuid())
+  entryId        String
+  entry          ActivityEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  referencedType String // "group" or "entry"
+  referencedId   String
+
+  @@map("activity_references")
+}
